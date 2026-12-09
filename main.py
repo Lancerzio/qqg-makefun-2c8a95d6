@@ -3,10 +3,6 @@ from itertools import islice
 from os import listdir
 
 
-# Any shortest simple path has at most 24,999 edges of weight at most 10**12.
-INF = 10**18
-
-
 def solve(tokens):
     node_count, edge_count, query_count = next(tokens), next(tokens), next(tokens)
     graph = [[] for _ in range(node_count)]
@@ -21,11 +17,13 @@ def solve(tokens):
         elif graph[source]:
             queries.setdefault(source, {}).setdefault(target, []).append(index)
 
-    distances = [INF] * node_count
+    # A stored distance belongs to the search whose generation wrote it.
+    distances = [0] * node_count
+    generations = [0] * node_count
     target_flags = bytearray(node_count)
-    for source, targets in queries.items():
+    for generation, (source, targets) in enumerate(queries.items(), start=1):
         distances[source] = 0
-        touched = [source]
+        generations[source] = generation
         queue = [(0, source)]
         remaining = len(targets)
         for target in targets:
@@ -41,21 +39,17 @@ def solve(tokens):
                     break
             for neighbor, weight in graph[node]:
                 candidate = distance + weight
-                previous = distances[neighbor]
-                if candidate < previous:
+                if generations[neighbor] != generation or candidate < distances[neighbor]:
                     distances[neighbor] = candidate
-                    if previous == INF:
-                        touched.append(neighbor)
+                    generations[neighbor] = generation
                     heappush(queue, (candidate, neighbor))
 
         for target, indices in targets.items():
             target_flags[target] = 0
-            if distances[target] != INF:
+            if generations[target] == generation:
                 answer = str(distances[target])
                 for index in indices:
                     answers[index] = answer
-        for node in touched:
-            distances[node] = INF
     return answers
 
 
