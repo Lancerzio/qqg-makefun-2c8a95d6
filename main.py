@@ -22,16 +22,19 @@ def solve(tokens):
             queries.setdefault(source, {}).setdefault(target, []).append(index)
 
     distances = [INF] * node_count
+    target_flags = bytearray(node_count)
     for source, targets in queries.items():
         distances[source] = 0
         touched = [source]
         queue = [(0, source)]
         remaining = len(targets)
+        for target in targets:
+            target_flags[target] = 1
         while queue:
             distance, node = heappop(queue)
             if distance != distances[node]:
                 continue
-            if node in targets:
+            if target_flags[node]:
                 # A nonstale pop finalizes this target, even with zero-weight edges.
                 remaining -= 1
                 if remaining == 0:
@@ -46,6 +49,7 @@ def solve(tokens):
                     heappush(queue, (candidate, neighbor))
 
         for target, indices in targets.items():
+            target_flags[target] = 0
             if distances[target] != INF:
                 answer = str(distances[target])
                 for index in indices:
