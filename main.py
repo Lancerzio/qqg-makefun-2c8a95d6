@@ -26,10 +26,16 @@ def solve(tokens):
         distances[source] = 0
         touched = [source]
         queue = [(0, source)]
+        remaining = len(targets)
         while queue:
             distance, node = heappop(queue)
             if distance != distances[node]:
                 continue
+            if node in targets:
+                # A nonstale pop finalizes this target, even with zero-weight edges.
+                remaining -= 1
+                if remaining == 0:
+                    break
             for neighbor, weight in graph[node]:
                 candidate = distance + weight
                 previous = distances[neighbor]
